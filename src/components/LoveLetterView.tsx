@@ -1,0 +1,235 @@
+import { motion } from 'framer-motion';
+import { ArrowRight, Eye, Pause, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { letterConfig } from '../config/letterConfig';
+import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
+
+interface LoveLetterViewProps {
+  initialTypedCount?: number;
+  initialCompleted?: boolean;
+  onProgressChange: (typedCount: number, completed: boolean) => void;
+  onFinishReading: () => void;
+}
+
+export function LoveLetterView({
+  initialTypedCount = 0,
+  initialCompleted = false,
+  onProgressChange,
+  onFinishReading,
+}: LoveLetterViewProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const fullText = useMemo(
+    () => letterConfig.letter.paragraphs.join('\n\n'),
+    []
+  );
+
+  const [typedCount, setTypedCount] = useState<number>(() => {
+    if (prefersReducedMotion || initialCompleted) return fullText.length;
+    return Math.min(initialTypedCount, fullText.length);
+  });
+  const [isPaused, setIsPaused] = useState(false);
+
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const userScrolledRef = useRef(false);
+
+  const isComplete = typedCount >= fullText.length;
+
+  // Typewriter interval
+  useEffect(() => {
+    if (isComplete || isPaused) return;
+
+    const currentChar = fullText[typedCount] ?? '';
+    const extraPause =
+      currentChar === '\n'
+        ? 220
+        : currentChar === '.' || currentChar === ','
+          ? 90
+          : 0;
+
+    const timer = window.setTimeout(() => {
+      setTypedCount((prev) => {
+        const next = Math.min(prev + 1, fullText.length);
+        onProgressChange(next, next >= fullText.length);
+        return next;
+      });
+    }, letterConfig.letter.typewriterSpeedMs + extraPause);
+
+    return () => window.clearTimeout(timer);
+  }, [fullText, isComplete, isPaused, onProgressChange, typedCount]);
+
+  // Gentle auto-scroll while typing unless user scrolled manually
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el || userScrolledRef.current || isComplete) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [typedCount, isComplete, prefersReducedMotion]);
+
+  const handleManualScroll = () => {
+    const el = scrollContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    userScrolledRef.current = distanceFromBottom > 48;
+  };
+
+  const handleRevealAll = () => {
+    setTypedCount(fullText.length);
+    setIsPaused(false);
+    onProgressChange(fullText.length, true);
+  };
+
+  const visibleText = fullText.slice(0, typedCount);
+  const paragraphs = visibleText.split('\n\n');
+
+  return (
+    <section
+      aria-label="Love letter"
+      className="relative z-20 flex min-h-dvh w-full items-center justify-center px-4 py-12 sm:px-8 sm:py-10"
+    >
+      <motion.article
+        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+        className="stationery-paper relative w-full max-w-2xl rounded-md border border-[#dcc7a6] px-6 py-7 sm:px-11 sm:py-8"
+      >
+        {/* Subtle vintage corner ornaments */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-3 left-3 h-5 w-5 border-t border-l border-[#c7a46c]/55"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-3 right-3 h-5 w-5 border-t border-r border-[#c7a46c]/55"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 left-3 h-5 w-5 border-b border-l border-[#c7a46c]/55"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 bottom-3 h-5 w-5 border-r border-b border-[#c7a46c]/55"
+        />
+
+        {/* Header & Controls */}
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#c7a46c]/35 pb-4">
+          <div>
+            <p className="font-serif-display text-xs tracking-[0.2em] text-[#8b7163] uppercase">
+              {letterConfig.letter.dateLabel}
+            </p>
+            <h1 className="font-handwritten mt-1 text-3xl font-semibold text-[#5c1725] sm:text-4xl">
+              {letterConfig.letter.salutation}
+            </h1>
+          </div>
+
+          {!isComplete && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                id="toggle-typing-btn"
+                onClick={() => setIsPaused((p) => !p)}
+                aria-label={isPaused ? 'Resume typing' : 'Pause typing'}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#c7a46c]/45 bg-[#faf5ec]/90 px-3 py-1.5 text-xs font-medium text-[#5a3e33] transition-colors hover:border-[#8c2d3e]/50 hover:text-[#6e1e2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
+              >
+                {isPaused ? (
+                  <>
+                    <Play className="h-3 w-3" />
+                    <span>Resume</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3 w-3" />
+                    <span>Pause</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                id="reveal-letter-btn"
+                onClick={handleRevealAll}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#8c2d3e]/35 bg-[#6e1e2e]/10 px-3 py-1.5 text-xs font-medium text-[#6e1e2e] transition-colors hover:bg-[#6e1e2e]/18 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
+              >
+                <Eye className="h-3 w-3" />
+                <span>Reveal All</span>
+              </button>
+            </div>
+          )}
+        </header>
+
+        {/* Scrollable Letter Paper Body */}
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleManualScroll}
+          tabIndex={0}
+          aria-label="Letter content"
+          className="letter-scroll max-h-[46dvh] overflow-y-auto pr-2 focus-visible:outline-1 focus-visible:outline-[#c7a46c] sm:max-h-[50dvh] sm:pr-3"
+        >
+          <div className="space-y-4">
+            {paragraphs.map((para, idx) => {
+              const isLastVisible = idx === paragraphs.length - 1;
+              return (
+                <p
+                  key={idx}
+                  className="font-handwritten text-[1.45rem] leading-[1.65] text-[#3b2820] sm:text-[1.65rem]"
+                >
+                  {para}
+                  {isLastVisible && !isComplete && (
+                    <motion.span
+                      aria-hidden="true"
+                      animate={{ opacity: [1, 0, 1] }}
+                      transition={{
+                        duration: 0.85,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                      className="ml-0.5 inline-block h-[1.15em] w-[2px] translate-y-[3px] bg-[#6e1e2e]"
+                    />
+                  )}
+                </p>
+              );
+            })}
+          </div>
+
+          {/* Handwritten Signature */}
+          {isComplete && (
+            <motion.footer
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-8 border-t border-[#c7a46c]/30 pt-5 text-right"
+            >
+              <p className="font-handwritten text-xl text-[#644b3e] sm:text-2xl">
+                {letterConfig.letter.closing}
+              </p>
+              <p className="font-signature mt-1 text-4xl text-[#6e1e2e] sm:text-5xl">
+                {letterConfig.letter.signature}
+              </p>
+            </motion.footer>
+          )}
+        </div>
+
+        {/* Continue to Final Surprise */}
+        {isComplete && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.35 }}
+            className="mt-6 flex justify-center border-t border-[#c7a46c]/25 pt-5"
+          >
+            <button
+              type="button"
+              id="continue-finale-btn"
+              onClick={onFinishReading}
+              className="group inline-flex items-center gap-2.5 rounded-full bg-[#6e1e2e] px-6 py-3 font-serif-display text-base tracking-wide text-[#faf5ec] shadow-[0_10px_24px_-6px_rgba(110,30,46,0.45)] transition-all hover:bg-[#521322] hover:shadow-[0_14px_28px_-6px_rgba(110,30,46,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
+            >
+              <span>One last thing for you</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </button>
+          </motion.div>
+        )}
+      </motion.article>
+    </section>
+  );
+}
