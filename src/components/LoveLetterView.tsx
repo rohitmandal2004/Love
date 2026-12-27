@@ -1,14 +1,32 @@
-import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Eye, Pause, Play } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, Eye, Gauge, Pause, Play } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { letterConfig, type LoveLetterItem } from '../config/letterConfig';
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
+import { soundEngine } from '../utils/soundEngine';
+
+type TypingSpeed = 'slow' | 'normal' | 'fast';
+
+const SPEED_MS: Record<TypingSpeed, number> = {
+  slow: 42,
+  normal: letterConfig.typewriterSpeedMs,
+  fast: 11,
+};
+
+const REACTIONS = [
+  { id: 'smile', emoji: '❤️', label: 'Made me smile' },
+  { id: 'miss', emoji: '🥺', label: 'Miss you too' },
+  { id: 'hug', emoji: '🫂', label: 'Sending a hug' },
+  { id: 'kiss', emoji: '💋', label: 'Flying kiss' },
+];
 
 interface LoveLetterViewProps {
   letter: LoveLetterItem;
   hasNextLetter: boolean;
   initialTypedCount?: number;
   initialCompleted?: boolean;
+  selectedReactions?: string[];
+  onToggleReaction?: (reactionId: string) => void;
   onProgressChange: (typedCount: number, completed: boolean) => void;
   onBackToGallery: () => void;
   onNextLetter: () => void;
@@ -16,7 +34,6 @@ interface LoveLetterViewProps {
 }
 
 function renderFormattedText(text: string) {
-  // Strip incomplete trailing ** while typing so raw asterisks don't flash
   const parts = text.split('**');
   return parts.map((segment, index) => {
     const isBold = index % 2 === 1;
@@ -36,6 +53,8 @@ export function LoveLetterView({
   hasNextLetter,
   initialTypedCount = 0,
   initialCompleted = false,
+  selectedReactions = [],
+  onToggleReaction,
   onProgressChange,
   onBackToGallery,
   onNextLetter,
@@ -49,6 +68,11 @@ export function LoveLetterView({
     return Math.min(initialTypedCount, fullText.length);
   });
   const [isPaused, setIsPaused] = useState(false);
+  const [speed, setSpeed] = useState<TypingSpeed>('normal');
+  const [floatingBurst, setFloatingBurst] = useState<{
+    id: number;
+    emoji: string;
+  } | null>(null);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const userScrolledRef = useRef(false);
@@ -73,9 +97,9 @@ export function LoveLetterView({
     const currentChar = fullText[typedCount] ?? '';
     const extraPause =
       currentChar === '\n'
-        ? 180
+        ? 160
         : currentChar === '।' || currentChar === '.' || currentChar === ','
-          ? 70
+          ? 60
           : 0;
 
     const timer = window.setTimeout(() => {
@@ -84,10 +108,10 @@ export function LoveLetterView({
         onProgressChange(next, next >= fullText.length);
         return next;
       });
-    }, letterConfig.typewriterSpeedMs + extraPause);
+    }, SPEED_MS[speed] + extraPause);
 
     return () => window.clearTimeout(timer);
-  }, [fullText, isComplete, isPaused, onProgressChange, typedCount]);
+  }, [fullText, isComplete, isPaused, onProgressChange, speed, typedCount]);
 
   // Gentle auto-scroll while typing unless user scrolled manually
   useEffect(() => {
@@ -110,6 +134,19 @@ export function LoveLetterView({
     setTypedCount(fullText.length);
     setIsPaused(false);
     onProgressChange(fullText.length, true);
+  };
+
+  const cycleSpeed = () => {
+    setSpeed((prev) =>
+      prev === 'normal' ? 'fast' : prev === 'fast' ? 'slow' : 'normal'
+    );
+  };
+
+  const handleReactionClick = (reactionId: string, emoji: string) => {
+    soundEngine.playReactionChime();
+    onToggleReaction?.(reactionId);
+    setFloatingBurst({ id: Date.now(), emoji });
+    window.setTimeout(() => setFloatingBurst(null), 1100);
   };
 
   const visibleText = fullText.slice(0, typedCount);
@@ -190,7 +227,18 @@ export function LoveLetterView({
           </div>
 
           {!isComplete && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="speed-typing-btn"
+                onClick={cycleSpeed}
+                aria-label={`Change typing speed (currently ${speed})`}
+                className="inline-flex items-center gap-1 rounded-full border border-[#c7a46c]/45 bg-[#faf5ec]/90 px-2.5 py-1.5 text-xs font-medium capitalize text-[#5a3e33] transition-colors hover:border-[#8c2d3e]/50 hover:text-[#6e1e2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
+              >
+                <Gauge className="h-3 w-3" />
+                <span>{speed}</span>
+              </button>
+
               <button
                 type="button"
                 id="toggle-typing-btn"
@@ -230,7 +278,7 @@ export function LoveLetterView({
           onScroll={handleManualScroll}
           tabIndex={0}
           aria-label="Letter content"
-          className="letter-scroll max-h-[48dvh] overflow-y-auto pr-2 focus-visible:outline-1 focus-visible:outline-[#c7a46c] sm:max-h-[52dvh] sm:pr-3"
+          className="letter-scroll max-h-[45dvh] overflow-y-auto pr-2 focus-visible:outline-1 focus-visible:outline-[#c7a46c] sm:max-h-[49dvh] sm:pr-3"
         >
           <div className="space-y-4">
             {paragraphs.map((para, idx) => {
@@ -276,35 +324,77 @@ export function LoveLetterView({
           )}
         </div>
 
-        {/* Footer Navigation Actions */}
+        {/* Interactive Reactions & Next Action */}
         {isComplete && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.3 }}
-            className="mt-6 flex flex-wrap items-center justify-center gap-3 border-t border-[#c7a46c]/25 pt-5"
+            transition={{ duration: 0.7, delay: 0.25 }}
+            className="relative mt-5 space-y-4 border-t border-[#c7a46c]/25 pt-4"
           >
-            {hasNextLetter ? (
-              <button
-                type="button"
-                id="next-letter-btn"
-                onClick={onNextLetter}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#6e1e2e] px-6 py-2.5 font-serif-display text-base tracking-wide text-[#faf5ec] shadow-[0_10px_24px_-6px_rgba(110,30,46,0.45)] transition-all hover:bg-[#521322] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
-              >
-                <span>Open Next Envelope</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
-            ) : (
-              <button
-                type="button"
-                id="continue-finale-btn"
-                onClick={onFinishReading}
-                className="group inline-flex items-center gap-2.5 rounded-full bg-[#6e1e2e] px-6 py-2.5 font-serif-display text-base tracking-wide text-[#faf5ec] shadow-[0_10px_24px_-6px_rgba(110,30,46,0.45)] transition-all hover:bg-[#521322] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
-              >
-                <span>One last thing for you</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </button>
-            )}
+            {/* Floating Reaction Burst */}
+            <AnimatePresence>
+              {floatingBurst && !prefersReducedMotion && (
+                <motion.span
+                  key={floatingBurst.id}
+                  aria-hidden="true"
+                  initial={{ opacity: 1, y: 0, scale: 0.8 }}
+                  animate={{ opacity: 0, y: -46, scale: 1.6 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 text-2xl"
+                >
+                  {floatingBurst.emoji}
+                </motion.span>
+              )}
+            </AnimatePresence>
+
+            {/* Reaction Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {REACTIONS.map((r) => {
+                const active = selectedReactions.includes(r.id);
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => handleReactionClick(r.id, r.emoji)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-all ${
+                      active
+                        ? 'border-[#911d2f]/50 bg-[#911d2f]/12 font-medium text-[#5c1725] shadow-xs'
+                        : 'border-[#c7a46c]/40 bg-[#faf5ec]/75 text-[#644b3e] hover:border-[#8c2d3e]/40 hover:bg-[#ebd9c1]/40'
+                    }`}
+                  >
+                    <span aria-hidden="true">{r.emoji}</span>
+                    <span>{r.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {hasNextLetter ? (
+                <button
+                  type="button"
+                  id="next-letter-btn"
+                  onClick={onNextLetter}
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#6e1e2e] px-6 py-2.5 font-serif-display text-base tracking-wide text-[#faf5ec] shadow-[0_10px_24px_-6px_rgba(110,30,46,0.45)] transition-all hover:bg-[#521322] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
+                >
+                  <span>Open Next Envelope</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  id="continue-finale-btn"
+                  onClick={onFinishReading}
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#6e1e2e] px-6 py-2.5 font-serif-display text-base tracking-wide text-[#faf5ec] shadow-[0_10px_24px_-6px_rgba(110,30,46,0.45)] transition-all hover:bg-[#521322] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
+                >
+                  <span>One last thing for you</span>
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </button>
+              )}
+            </div>
           </motion.div>
         )}
       </motion.article>

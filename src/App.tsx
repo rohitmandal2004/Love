@@ -8,6 +8,7 @@ import { LetterGallery } from './components/LetterGallery';
 import { LoveLetterView } from './components/LoveLetterView';
 import { RosePetals } from './components/RosePetals';
 import { letterConfig, type LoveLetterItem } from './config/letterConfig';
+import { usePrefersReducedMotion } from './hooks/useReducedMotion';
 import { soundEngine } from './utils/soundEngine';
 
 type PageView = 'gallery' | 'envelope' | 'letter' | 'finale';
@@ -22,6 +23,15 @@ interface SavedState {
   activeLetterId: string;
   openedIds: string[];
   progressByLetter: Record<string, LetterProgress>;
+  reactionsByLetter: Record<string, string[]>;
+  loveCount: number;
+  replyNote: string;
+}
+
+interface DeskHeart {
+  id: number;
+  x: number;
+  y: number;
 }
 
 const STORAGE_KEY = 'love-letter-6-envelopes-v1';
@@ -32,6 +42,9 @@ function loadState(): SavedState {
     activeLetterId: letterConfig.letters[0].id,
     openedIds: [],
     progressByLetter: {},
+    reactionsByLetter: {},
+    loveCount: 0,
+    replyNote: '',
   };
   if (typeof window === 'undefined') return defaultState;
   try {
@@ -55,6 +68,12 @@ function loadState(): SavedState {
         parsed.progressByLetter && typeof parsed.progressByLetter === 'object'
           ? parsed.progressByLetter
           : {},
+      reactionsByLetter:
+        parsed.reactionsByLetter && typeof parsed.reactionsByLetter === 'object'
+          ? parsed.reactionsByLetter
+          : {},
+      loveCount: typeof parsed.loveCount === 'number' ? parsed.loveCount : 0,
+      replyNote: typeof parsed.replyNote === 'string' ? parsed.replyNote : '',
     };
   } catch {
     return defaultState;
@@ -62,6 +81,7 @@ function loadState(): SavedState {
 }
 
 export function App() {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [initial] = useState<SavedState>(() => loadState());
   const [currentPage, setCurrentPage] = useState<PageView>(initial.page);
   const [activeLetterId, setActiveLetterId] = useState<string>(initial.activeLetterId);
@@ -69,6 +89,12 @@ export function App() {
   const [progressByLetter, setProgressByLetter] = useState<
     Record<string, LetterProgress>
   >(initial.progressByLetter);
+  const [reactionsByLetter, setReactionsByLetter] = useState<
+    Record<string, string[]>
+  >(initial.reactionsByLetter);
+  const [loveCount, setLoveCount] = useState<number>(initial.loveCount);
+  const [replyNote, setReplyNote] = useState<string>(initial.replyNote);
+  const [deskHearts, setDeskHearts] = useState<DeskHeart[]>([]);
 
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -93,12 +119,23 @@ export function App() {
         activeLetterId,
         openedIds,
         progressByLetter,
+        reactionsByLetter,
+        loveCount,
+        replyNote,
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore storage errors
     }
-  }, [currentPage, activeLetterId, openedIds, progressByLetter]);
+  }, [
+    currentPage,
+    activeLetterId,
+    openedIds,
+    progressByLetter,
+    reactionsByLetter,
+    loveCount,
+    replyNote,
+  ]);
 
   const handleFirstInteraction = useCallback(() => {
     if (!hasInteracted) {
@@ -152,11 +189,22 @@ export function App() {
     [activeLetter.id]
   );
 
+  const handleToggleReaction = useCallback(
+    (reactionId: string) => {
+      setReactionsByLetter((prev) => {
+        const current = prev[activeLetter.id] ?? [];
+        const updated = current.includes(reactionId)
+          ? current.filter((id) => id !== reactionId)
+          : [...current, reactionId];
+        return { ...prev, [activeLetter.id]: updated };
+      });
+    },
+    [activeLetter.id]
+  );
+
   const handleNextLetter = useCallback(() => {
     if (!hasNextLetter) return;
     const nextLetter = letterConfig.letters[activeIndex + 1];
-    // If next is Letter 06 with a prelude quote, return to gallery or open envelope directly?
-    // Let's go to gallery if next has a preludeQuote so she sees the special message, otherwise open its envelope!
     if (nextLetter.preludeQuote) {
       setCurrentPage('gallery');
       return;
@@ -174,11 +222,26 @@ export function App() {
     setCurrentPage('envelope');
   }, [activeLetter.id]);
 
+  const handleDeskClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('button, a, input, textarea, [role="dialog"]')) return;
+    const id = Date.now() + Math.random();
+    setDeskHearts((prev) => [...prev.slice(-6), { id, x: e.clientX, y: e.clientY }]);
+    window.setTimeout(() => {
+      setDeskHearts((prev) => prev.filter((h) => h.id !== id));
+    }, 950);
+  };
+
   const activeProgress = progressByLetter[activeLetter.id];
+  const activeReactions = reactionsByLetter[activeLetter.id] ?? [];
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-dvh w-full overflow-x-hidden bg-[#faf5ec] text-[#3b2820]">
+      <div
+        onClick={handleDeskClick}
+        className="relative min-h-dvh w-full overflow-x-hidden bg-[#faf5ec] text-[#3b2820]"
+      >
         {/* Ambient Background Layers */}
         <div
           aria-hidden="true"
@@ -188,6 +251,25 @@ export function App() {
           aria-hidden="true"
           className="paper-grain pointer-events-none fixed inset-0 z-30 opacity-85"
         />
+
+        {/* Subtle Click-Anywhere Floating Hearts */}
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40">
+          <AnimatePresence>
+            {deskHearts.map((h) => (
+              <motion.span
+                key={h.id}
+                initial={{ opacity: 0.85, y: 0, scale: 0.6 }}
+                animate={{ opacity: 0, y: -42, scale: 1.25 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                style={{ left: h.x - 8, top: h.y - 8 }}
+                className="fixed text-sm text-[#911d2f]"
+              >
+                ♥
+              </motion.span>
+            ))}
+          </AnimatePresence>
+        </div>
 
         {/* Floating Rose Petals */}
         <RosePetals
@@ -260,6 +342,8 @@ export function App() {
                   hasNextLetter={hasNextLetter}
                   initialTypedCount={activeProgress?.typedCount ?? 0}
                   initialCompleted={activeProgress?.completed ?? false}
+                  selectedReactions={activeReactions}
+                  onToggleReaction={handleToggleReaction}
                   onProgressChange={handleProgressChange}
                   onBackToGallery={() => setCurrentPage('gallery')}
                   onNextLetter={handleNextLetter}
@@ -277,6 +361,10 @@ export function App() {
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               >
                 <FinalSurpriseView
+                  loveCount={loveCount}
+                  savedReply={replyNote}
+                  onIncrementLove={() => setLoveCount((c) => c + 1)}
+                  onSaveReply={setReplyNote}
                   onBackToLetter={() => setCurrentPage('gallery')}
                   onReplay={handleReplay}
                 />

@@ -172,6 +172,18 @@ class RomanticSoundEngine {
     });
   }
 
+  /**
+   * Delicate two-note bell sparkle for letter reactions & seals
+   */
+  public playReactionChime(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || this.isMuted) return;
+
+    const now = ctx.currentTime;
+    this.playFeltNote(587.33, now, 1.1, 0.065);
+    this.playFeltNote(880.0, now + 0.09, 1.4, 0.055);
+  }
+
   private playFeltNote(
     freq: number,
     startTime: number,

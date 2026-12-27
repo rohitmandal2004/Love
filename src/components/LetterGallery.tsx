@@ -26,6 +26,13 @@ export function LetterGallery({
     onSelectLetter(letter);
   };
 
+  const nextUnreadLetter = letterConfig.letters.find(
+    (l) => !openedIds.includes(l.id)
+  );
+  const openedCount = openedIds.length;
+  const totalCount = letterConfig.letters.length;
+  const progressPercent = (openedCount / totalCount) * 100;
+
   return (
     <section
       aria-label="Letters for My Bubu"
@@ -36,7 +43,7 @@ export function LetterGallery({
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-10 max-w-2xl text-center sm:mb-12"
+        className="mb-8 max-w-2xl text-center sm:mb-10"
       >
         <p className="font-serif-display text-xs tracking-[0.26em] text-[#8b7163] uppercase">
           For {letterConfig.recipientName}, With Love
@@ -44,9 +51,41 @@ export function LetterGallery({
         <h1 className="font-serif-display mt-2 text-4xl font-medium tracking-wide text-[#4e1320] italic sm:text-5xl">
           {letterConfig.gallery.heading}
         </h1>
-        <p className="font-body mt-3 text-sm tracking-wide text-[#6e5245] sm:text-base">
+        <p className="font-body mt-2.5 text-sm tracking-wide text-[#6e5245] sm:text-base">
           {letterConfig.gallery.subheading}
         </p>
+
+        {/* Interactive Reading Progress + Quick Jump */}
+        <div className="mt-5 flex flex-col items-center gap-3">
+          <div className="flex items-center gap-3">
+            <span className="font-serif-display text-xs tracking-[0.16em] text-[#7a5d4f] uppercase">
+              {openedCount} of {totalCount} envelopes opened
+            </span>
+            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#dcc7a6]/45">
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-[#c48486] to-[#911d2f]"
+                initial={{ width: 0 }}
+                animate={{ width: `${progressPercent}%` }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </div>
+          </div>
+
+          {nextUnreadLetter && (
+            <button
+              type="button"
+              id="open-next-unread-btn"
+              onClick={() => handleCardClick(nextUnreadLetter)}
+              className="group inline-flex items-center gap-2 rounded-full border border-[#8c2d3e]/30 bg-[#fbf7ef]/90 px-4 py-1.5 text-xs font-medium tracking-wide text-[#6e1e2e] shadow-xs transition-all hover:border-[#6e1e2e]/50 hover:bg-[#6e1e2e] hover:text-[#faf5ec] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
+            >
+              <span>
+                Open {openedCount === 0 ? 'First' : 'Next'} Envelope (
+                {nextUnreadLetter.numberLabel})
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </button>
+          )}
+        </div>
       </motion.header>
 
       {/* 6 Envelopes Grid */}
