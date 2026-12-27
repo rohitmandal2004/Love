@@ -1,21 +1,32 @@
+export interface LoveLetterItem {
+  id: string;
+  numberLabel: string;
+  emoji: string;
+  title: string;
+  moodSubtitle: string;
+  salutation: string;
+  paragraphs: string[];
+  closing: string;
+  signature: string;
+  preludeQuote?: string;
+}
+
 export interface LetterConfig {
   recipientName: string;
   senderName: string;
   websiteTitle: string;
+  gallery: {
+    heading: string;
+    subheading: string;
+    footerQuote: string;
+  };
   welcome: {
     headline: string;
     subheadline: string;
-    envelopeLabel: string;
     tapInstruction: string;
   };
-  letter: {
-    dateLabel: string;
-    salutation: string;
-    paragraphs: string[];
-    closing: string;
-    signature: string;
-    typewriterSpeedMs: number;
-  };
+  typewriterSpeedMs: number;
+  letters: LoveLetterItem[];
   finale: {
     heading: string;
     quote: string;
@@ -25,39 +36,147 @@ export interface LetterConfig {
 }
 
 /**
- * Edit this single configuration file to customize every word of your letter,
- * recipient name, signature, and typing speed.
+ * Edit this single configuration file to customize all 6 love letters,
+ * titles, prelude quote, and finale text.
  */
 export const letterConfig: LetterConfig = {
   recipientName: 'Bubu',
   senderName: 'Rohit',
-  websiteTitle: 'A Letter Written With All My Heart',
+  websiteTitle: 'Letters for My Bubu',
+
+  gallery: {
+    heading: 'Letters for My Bubu',
+    subheading: 'Six little pieces of my heart, just for you.',
+    footerQuote: 'Every envelope holds a little more of my love.',
+  },
 
   welcome: {
     headline: 'For someone who makes my world beautiful...',
     subheadline: 'I have something special for you.',
-    envelopeLabel: 'For my Bubu',
     tapInstruction: 'Tap the envelope to open your surprise ❤️',
   },
 
-  letter: {
-    dateLabel: 'Written from the heart',
-    salutation: 'My Dearest Bubu,',
-    paragraphs: [
-      "Sometimes I wonder how one person can become such an important part of another person's world.",
-      'And then I think about you.',
-      'You are not just someone I talk to every day. You are the person behind my random smiles, my silly thoughts, and so many beautiful moments.',
-      "I know we don't always have perfect days. Sometimes we argue, sometimes we misunderstand each other, and sometimes distance makes everything difficult.",
-      'But even through all of that, I still choose you.',
-      'I want to create countless memories with you, laugh over the smallest things, travel together, annoy you endlessly, and grow together.',
-      "I don't promise that every day will be perfect. But I promise that my feelings are genuine, and you will always have a special place in my heart.",
-      'Thank you for being my Bubu.',
-      'I love you, more than these words could ever explain.',
-    ],
-    closing: 'Forever yours,',
-    signature: 'Your Rohit ❤️',
-    typewriterSpeedMs: 32,
-  },
+  typewriterSpeedMs: 24,
+
+  letters: [
+    {
+      id: 'letter-01',
+      numberLabel: 'LETTER 01',
+      emoji: '❤️',
+      title: 'আমার প্রিয় মানুষ',
+      moodSubtitle: 'আমাদের সবচেয়ে প্রিয় মানুষ',
+      salutation: 'প্রিয় আমার Bubu, ❤️',
+      paragraphs: [
+        'জানো, পৃথিবীতে কত মানুষ আসে, কত মানুষ চলে যায়, কিন্তু কিছু মানুষ এমন হয় যারা জীবনে এসে সবকিছুর মানে একটু বদলে দেয়। তুমি আমার কাছে ঠিক তেমনই একজন।',
+        'তোমার সঙ্গে কথা বলতে বলতে কখন যে সময় কেটে যায় বুঝতেই পারি না। তোমার ছোট ছোট কথা, তোমার পাগলামি, তোমার রাগ, তোমার হাসি—সবকিছুই আমার ভীষণ প্রিয়।',
+        'মাঝে মাঝে ভাবি, তোমাকে এতটা ভালোবেসে ফেললাম কীভাবে! তারপর বুঝি, ভালোবাসা বোধহয় হিসেব করে হয় না। এটা এমন একটা অনুভূতি, যেখানে একজন মানুষ অজান্তেই তোমার প্রতিদিনের অভ্যাস হয়ে ওঠে।',
+        'তুমি আমার সেই অভ্যাস, যেটা আমি কোনোদিন বদলাতে চাই না।',
+        '**ভালো থেকো, আমার ছোট্ট পৃথিবী। আর মনে রেখো, কেউ একজন তোমাকে ভীষণ ভালোবাসে।**',
+      ],
+      closing: 'ইতি,',
+      signature: 'তোমার পাগল Rohit। ❤️',
+    },
+    {
+      id: 'letter-02',
+      numberLabel: 'LETTER 02',
+      emoji: '🎀',
+      title: 'আমার পাগলি',
+      moodSubtitle: 'একটু আদুরে, একটু দুষ্টুমি',
+      salutation: 'আমার মিষ্টি Bubu, 🥺❤️',
+      paragraphs: [
+        'এই যে মেয়েটা, হ্যাঁ তোমাকেই বলছি!',
+        'তুমি জানো তুমি কতটা বিরক্তিকর? সারাদিন মাথার মধ্যে ঘুরতে থাকো, পড়তে বসলে তোমার কথা মনে পড়ে, ফোন হাতে নিলেই তোমার মেসেজ খুঁজি।',
+        'আর রাগ করলে তো কথাই নেই! মনে হয় পৃথিবীর সব রাগ বুঝি একাই জমিয়ে রেখেছো। কিন্তু কী করব বলো? তোমার রাগটাও আমার কাছে ভীষণ আদরের।',
+        'তোমাকে একটু জ্বালানো, তোমার সঙ্গে ঝগড়া করা, আবার কিছুক্ষণ পরেই তোমাকে মিস করা—এগুলো এখন আমার জীবনের সবচেয়ে সুন্দর পাগলামি।',
+        'ইচ্ছে করে তোমাকে সামনে পেলে গাল দুটো টিপে বলি, "এত কিউট হওয়ার অনুমতি কে দিয়েছে তোমাকে?"',
+        'আর হ্যাঁ, বেশি ভাব নিও না। তোমার এই পাগল ছেলেটা কিন্তু তোমার ওপর ভীষণ দুর্বল।',
+        '**একটা কথা মনে রেখো, তুমি আমার সবচেয়ে প্রিয় বিরক্তি!**',
+      ],
+      closing: 'অনেকগুলো আদর আর এক আকাশ ভালোবাসা,',
+      signature: 'তোমার Rohit। 💗',
+    },
+    {
+      id: 'letter-03',
+      numberLabel: 'LETTER 03',
+      emoji: '🌙',
+      title: 'দূরত্বের ওপারে',
+      moodSubtitle: 'দূরত্বের ওপারে তুমি',
+      salutation: 'আমার Bubu, 🌙',
+      paragraphs: [
+        'কখনো কখনো এই দূরত্বটাকে ভীষণ অপছন্দ হয় জানো?',
+        'ইচ্ছে করলেই তোমার কাছে যাওয়া যায় না, মন খারাপ হলে তোমাকে জড়িয়ে ধরা যায় না, তোমার হাতটা ধরে চুপচাপ বসে থাকা যায় না।',
+        'ফোনের ওপাশে তোমার কণ্ঠ শুনতে পাই ঠিকই, কিন্তু তোমার পাশে থাকার অনুভূতিটা পাই না।',
+        'মাঝে মাঝে খুব ইচ্ছে করে, কোনো একদিন হঠাৎ তোমার সামনে গিয়ে দাঁড়াবো। তুমি অবাক হয়ে তাকিয়ে থাকবে, আর আমি কিছু না বলে তোমাকে জড়িয়ে ধরব।',
+        'সেদিন কোনো ফোন থাকবে না, কোনো নেটওয়ার্কের অপেক্ষা থাকবে না, থাকবে শুধু তুমি আর আমি।',
+        'জানো Bubu, দূরত্ব আমাদের আলাদা জায়গায় রেখেছে ঠিকই, কিন্তু আমার প্রতিদিনের ছোট ছোট ভাবনাগুলোতে তুমি ভীষণ কাছেই আছো।',
+        '**একদিন এই দূরত্বের গল্প শেষ হবে, আর আমাদের একসঙ্গে থাকার গল্প শুরু হবে।**',
+        'ততদিন আমার হয়ে নিজের একটু বেশি যত্ন নিও।',
+      ],
+      closing: 'তোমাকে খুব মিস করি,',
+      signature: 'তোমার Rohit। ❤️',
+    },
+    {
+      id: 'letter-04',
+      numberLabel: 'LETTER 04',
+      emoji: '🥺',
+      title: 'একটু অভিমান',
+      moodSubtitle: 'সরি, আমার অভিমানী রাজকন্যা',
+      salutation: 'আমার রাগী Bubu, 🥺',
+      paragraphs: [
+        'জানি, সবসময় হয়তো তোমাকে ঠিকভাবে বুঝতে পারি না। কখনো নিজের কথায় তোমাকে কষ্ট দিয়ে ফেলি, কখনো তোমার মনের কথাটা বুঝতে দেরি করে ফেলি।',
+        'কিন্তু একটা কথা বিশ্বাস করো, তোমাকে কষ্ট দেওয়া কখনোই আমার ইচ্ছে নয়।',
+        'আমাদের মধ্যে অভিমান হোক, রাগ হোক, ঝগড়া হোক—কিন্তু সেই রাগের আড়ালে যেন আমরা একে অপরের ভালোবাসাটা ভুলে না যাই।',
+        'আমি চাই তুমি আমার কাছে নির্দ্বিধায় তোমার সব কথা বলতে পারো। তোমার খারাপ লাগা, তোমার অভিযোগ, তোমার অভিমান—সবকিছুরই জায়গা থাকুক আমার কাছে।',
+        'আমি শুধু তোমার হাসির সময়ের মানুষ হতে চাই না। তোমার মন খারাপের দিনেও তোমার পাশে থাকার মতো মানুষ হতে চাই।',
+        'আর হ্যাঁ, মাঝে মাঝে আমিও বাচ্চাদের মতো জেদ করি, আমাকেও একটু বুঝে নিও।',
+        '**আমাদের গল্পটা যেন কখনো ইগোর কাছে হেরে না যায়। কারণ আমার কাছে তোমার চেয়ে বড় কোনো জয় নেই।**',
+      ],
+      closing: 'একটা বড়সড় সরি আর অনেক আদর,',
+      signature: 'তোমার Rohit। ❤️',
+    },
+    {
+      id: 'letter-05',
+      numberLabel: 'LETTER 05',
+      emoji: '💍',
+      title: 'আমাদের ভবিষ্যৎ',
+      moodSubtitle: 'তোমার সঙ্গে আমার ছোট্ট ভবিষ্যৎ',
+      salutation: 'আমার ভবিষ্যতের সঙ্গী, Bubu। 💍❤️',
+      paragraphs: [
+        'জানো, তোমাকে নিয়ে আমার স্বপ্নগুলো খুব একটা বড় নয়। বরং খুব ছোট ছোট।',
+        'একসঙ্গে সকালে ঘুম থেকে ওঠা, এক কাপ চা ভাগ করে খাওয়া, তোমার সঙ্গে বাজার করতে যাওয়া, ছুটির দিনে কোথাও ঘুরতে যাওয়া, আর রাতে সারাদিনের গল্প করতে করতে ঘুমিয়ে পড়া।',
+        'কখনো তোমার সঙ্গে পাহাড় দেখতে চাই, কখনো সমুদ্রের ধারে হাত ধরে হাঁটতে চাই। আবার কখনো কোনো পরিকল্পনা ছাড়াই তোমার পাশে বসে থাকতে চাই।',
+        'আমি জানি না ভবিষ্যৎ আমাদের জন্য কী লিখে রেখেছে। তবে আমি চাই, সেই ভবিষ্যতের অনেকগুলো সুন্দর স্মৃতিতে তুমি থাকো।',
+        'আমরা একদিন অনেক বড় হয়ে যাব, হয়তো চুলে পাক ধরবে, কিন্তু আমি চাই তোমাকে দেখলে আমার মনের সেই প্রথম দিকের ভালো লাগাটা যেন একই রকম থেকে যায়।',
+        'আর বুড়ো হয়ে গেলেও তোমাকে জ্বালানো বন্ধ করব না। এটা কিন্তু আগেই বলে রাখলাম!',
+        '**আমার স্বপ্নের সবচেয়ে সুন্দর অংশটা কোনো জায়গা নয়, কোনো সাফল্য নয়—সেটা তুমি।**',
+      ],
+      closing: 'একদিন সব স্বপ্ন সত্যি করার আশায়,',
+      signature: 'তোমার Rohit। 💗',
+    },
+    {
+      id: 'letter-06',
+      numberLabel: 'LETTER 06',
+      emoji: '💌',
+      title: 'চিরকালের তুমি',
+      moodSubtitle: 'শেষ চিঠি নয়, চিরকালের ভালোবাসা',
+      preludeQuote:
+        "Bubu, this is not the last letter. It's just a reminder that I'll always have more love to write for you. ❤️",
+      salutation: 'আমার প্রাণের Bubu, ❤️',
+      paragraphs: [
+        'এই চিঠিটা হয়তো অন্যগুলোর মতো নয়। কারণ এখানে তোমাকে নতুন করে ভালোবাসার কথা বলব না, বরং মনে করিয়ে দিতে চাই তুমি আমার কাছে কতটা মূল্যবান।',
+        'তুমি জানো, আমি তোমার মধ্যে শুধু একজন প্রেমিকাকে দেখি না। আমি দেখি আমার প্রিয় বন্ধু, আমার দুষ্টুমির সঙ্গী, আমার হাজারটা গল্পের শ্রোতা, আর এমন একজন মানুষ যার সঙ্গে আমি নিজের মতো করে থাকতে পারি।',
+        'আমি চাই তুমি জীবনে অনেক বড় হও, নিজের সব স্বপ্ন পূরণ করো, নিজের জন্য গর্বিত হও। তোমার চোখে যে স্বপ্নগুলো আছে, সেগুলো একদিন সত্যি হতে দেখার ইচ্ছে আমারও আছে।',
+        'তোমাকে ভালোবাসি মানে তোমাকে নিজের মতো করে আটকে রাখা নয়। বরং তোমার ডানায় ভর করে উড়ে যাওয়ার সাহসটুকু আরও বাড়িয়ে দিতে চাই।',
+        'তোমার হাসির কারণ হতে চাই, তোমার স্বপ্নের পথে সঙ্গী হতে চাই, আর জীবনের প্রতিটা নতুন অধ্যায়ে তোমার পাশে থাকতে চাই।',
+        'যদি কোনোদিন অনেক ব্যস্ততার মাঝেও এই চিঠিগুলো পড়ো, মনে রেখো—একটা ছেলে আছে, যে তোমার ছোট্ট একটা হাসিতেও নিজের পুরো পৃথিবী খুঁজে পায়।',
+        '**তুমি আমার গল্পের সবচেয়ে প্রিয় লাইন, Bubu। আর আমি চাই না এই গল্পের শেষ কোনোদিন লেখা হোক।**',
+        'ভালোবাসি তোমাকে, আমার রাজকন্যা।',
+        'আজ, কাল, আর আমাদের সমস্ত আগামীতে।',
+      ],
+      closing: 'শুধুই তোমার,',
+      signature: 'Rohit। 💌',
+    },
+  ],
 
   finale: {
     heading: 'One last thing, Bubu...',

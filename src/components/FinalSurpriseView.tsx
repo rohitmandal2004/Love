@@ -189,7 +189,7 @@ export function FinalSurpriseView({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#c7a46c]/40 bg-[#fbf7ef]/80 px-4 py-2 transition-colors hover:border-[#8c2d3e]/45 hover:text-[#6e1e2e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e1e2e]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Read letter again</span>
+            <span>All 6 letters</span>
           </button>
 
           <button

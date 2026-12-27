@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { letterConfig } from '../config/letterConfig';
+import { letterConfig, type LoveLetterItem } from '../config/letterConfig';
 import { usePrefersReducedMotion } from '../hooks/useReducedMotion';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -12,7 +13,9 @@ type OpeningStage =
   | 'expanding';
 
 interface EnvelopeSceneProps {
+  letter: LoveLetterItem;
   onOpened: () => void;
+  onBackToGallery: () => void;
   onFirstInteraction: () => void;
 }
 
@@ -25,7 +28,12 @@ const SEAL_SPARKLES = [
   { x: 40, y: 4, delay: 0.09, size: 4 },
 ];
 
-export function EnvelopeScene({ onOpened, onFirstInteraction }: EnvelopeSceneProps) {
+export function EnvelopeScene({
+  letter,
+  onOpened,
+  onBackToGallery,
+  onFirstInteraction,
+}: EnvelopeSceneProps) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [stage, setStage] = useState<OpeningStage>('idle');
 
@@ -87,10 +95,22 @@ export function EnvelopeScene({ onOpened, onFirstInteraction }: EnvelopeScenePro
 
   return (
     <section
-      aria-label="Welcome and envelope opening"
+      aria-label={`Envelope for ${letter.numberLabel}: ${letter.title}`}
       className="relative flex min-h-dvh w-full flex-col items-center justify-center px-5 py-12 sm:px-8"
     >
-      {/* Welcome Headline */}
+      {/* Back to all letters */}
+      {!isOpening && (
+        <button
+          type="button"
+          onClick={onBackToGallery}
+          className="fixed top-4 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-[#c7a46c]/35 bg-[#fbf7ef]/85 px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#5a3e33] shadow-[0_8px_24px_rgba(59,40,32,0.08)] backdrop-blur-md transition-colors hover:bg-[#ebd9c1]/60 hover:text-[#6e1e2e] sm:top-6 sm:left-6"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>All Letters</span>
+        </button>
+      )}
+
+      {/* Welcome / Letter Header */}
       <motion.header
         initial={{ opacity: 0, y: 18 }}
         animate={{
@@ -100,11 +120,14 @@ export function EnvelopeScene({ onOpened, onFirstInteraction }: EnvelopeScenePro
         transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
         className="mb-9 max-w-xl text-center sm:mb-12"
       >
-        <p className="font-serif-display text-2xl leading-snug font-medium tracking-wide text-[#3b2820] italic sm:text-4xl">
-          {letterConfig.welcome.headline}
+        <p className="font-serif-display text-xs tracking-[0.24em] text-[#8b7163] uppercase">
+          {letter.numberLabel} {letter.emoji}
         </p>
-        <p className="font-body mt-3 text-sm tracking-[0.08em] text-[#7a5d4f] sm:text-base">
-          {letterConfig.welcome.subheadline}
+        <h1 className="font-bengali mt-2 text-2xl font-semibold tracking-wide text-[#4e1320] sm:text-4xl">
+          {letter.title}
+        </h1>
+        <p className="font-bengali mt-2 text-sm text-[#7a5d4f] sm:text-base">
+          {letter.moodSubtitle}
         </p>
       </motion.header>
 
@@ -196,17 +219,17 @@ export function EnvelopeScene({ onOpened, onFirstInteraction }: EnvelopeScenePro
               <div>
                 <div className="mb-2 flex items-center justify-between border-b border-[#c7a46c]/35 pb-1.5">
                   <span className="font-serif-display text-[11px] tracking-[0.18em] text-[#8b7163] uppercase">
-                    {letterConfig.letter.dateLabel}
+                    {letter.numberLabel}
                   </span>
                   <span className="text-xs text-[#911d2f]" aria-hidden="true">
-                    ♥
+                    {letter.emoji}
                   </span>
                 </div>
-                <p className="font-handwritten text-xl text-[#4e1320] sm:text-2xl">
-                  {letterConfig.letter.salutation}
+                <p className="font-bengali text-base font-semibold text-[#4e1320] sm:text-lg">
+                  {letter.salutation}
                 </p>
-                <p className="font-handwritten mt-1.5 line-clamp-3 text-base leading-snug text-[#4d372d]/85 sm:text-lg">
-                  {letterConfig.letter.paragraphs[0]}
+                <p className="font-bengali mt-1.5 line-clamp-3 text-xs leading-relaxed text-[#4d372d]/85 sm:text-sm">
+                  {letter.paragraphs[0]}
                 </p>
               </div>
               <div className="flex justify-end">
@@ -289,7 +312,7 @@ export function EnvelopeScene({ onOpened, onFirstInteraction }: EnvelopeScenePro
               className="pointer-events-none absolute inset-x-0 bottom-4 z-15 flex flex-col items-center sm:bottom-5"
             >
               <span className="font-signature text-3xl text-[#4e1320] drop-shadow-[0_1px_0_rgba(255,255,255,0.65)] sm:text-4xl">
-                {letterConfig.welcome.envelopeLabel}
+                For my {letterConfig.recipientName}
               </span>
               <span className="mt-0.5 h-px w-24 bg-[#c7a46c]/55" />
             </div>
