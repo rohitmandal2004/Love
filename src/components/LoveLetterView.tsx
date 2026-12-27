@@ -83,17 +83,41 @@ export function LoveLetterView({
   const visibleText = fullText.slice(0, typedCount);
   const paragraphs = visibleText.split('\n\n');
 
+  const progress = fullText.length > 0 ? typedCount / fullText.length : 1;
+
   return (
     <section
       aria-label="Love letter"
       className="relative z-20 flex min-h-dvh w-full items-center justify-center px-4 py-12 sm:px-8 sm:py-10"
     >
       <motion.article
-        initial={{ opacity: 0, y: 24, scale: 0.96 }}
+        initial={{ opacity: 0, y: 28, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-        className="stationery-paper relative w-full max-w-2xl rounded-md border border-[#dcc7a6] px-6 py-7 sm:px-11 sm:py-8"
+        transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+        className="stationery-paper relative w-full max-w-2xl overflow-hidden rounded-md border border-[#dcc7a6] px-6 py-7 sm:px-11 sm:py-8"
       >
+        {/* Delicate Reading Progress Ribbon */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[2.5px] bg-[#c7a46c]/18"
+        >
+          <motion.div
+            className="h-full origin-left bg-gradient-to-r from-[#c48486] via-[#911d2f] to-[#c7a46c]"
+            animate={{ scaleX: progress }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+          />
+        </div>
+
+        {/* Subtle Pressed-Rose Watermark */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 120"
+          className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 text-[#911d2f] opacity-[0.04]"
+          fill="currentColor"
+        >
+          <path d="M60 98c-3-4-28-23-28-44 0-12 9.5-21 20.5-21 5.5 0 9.5 2.5 11.5 5.5 2-3 6-5.5 11.5-5.5C86.5 33 96 42 96 54c0 21-25 40-28 44l-4 4-4-4z" />
+        </svg>
+
         {/* Subtle vintage corner ornaments */}
         <div
           aria-hidden="true"

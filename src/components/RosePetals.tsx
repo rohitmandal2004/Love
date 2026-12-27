@@ -69,22 +69,23 @@ export function RosePetals({ intensity = 'subtle' }: RosePetalsProps) {
             opacity: 0,
           }}
           animate={{
-            y: '110vh',
-            x: [0, petal.swayX, -petal.swayX * 0.6, petal.swayX * 0.4, 0],
-            rotate: petal.rotateEnd,
-            opacity: [0, petal.opacity, petal.opacity, 0],
+            y: '112vh',
+            x: [0, petal.swayX, -petal.swayX * 0.65, petal.swayX * 0.45, 0],
+            rotate: [petal.rotateStart, (petal.rotateStart + petal.rotateEnd) / 2, petal.rotateEnd],
+            opacity: [0, petal.opacity, petal.opacity * 0.95, 0],
           }}
           transition={{
             duration: petal.duration,
             delay: petal.delay,
             repeat: Infinity,
-            ease: 'linear',
+            ease: 'easeInOut',
           }}
           style={{
             position: 'absolute',
             left: `${petal.leftPercent}%`,
             width: petal.size,
             height: petal.size * 1.25,
+            filter: petal.id % 3 === 0 ? 'blur(0.6px)' : undefined,
             willChange: 'transform, opacity',
           }}
         >

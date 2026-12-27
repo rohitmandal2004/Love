@@ -37,16 +37,16 @@ export function FinalSurpriseView({
     if (prefersReducedMotion) return;
 
     const batchId = Date.now();
-    const newParticles: BurstParticle[] = Array.from({ length: 24 }, (_, i) => {
-      const angle = (Math.PI * 2 * i) / 24 + (i % 3) * 0.15;
-      const distance = 90 + (i % 5) * 38;
+    const newParticles: BurstParticle[] = Array.from({ length: 32 }, (_, i) => {
+      const angle = (Math.PI * 2 * i) / 32 + (i % 3) * 0.12;
+      const distance = 85 + (i % 6) * 34;
       return {
         id: batchId + i,
         x: Math.cos(angle) * distance,
-        y: Math.sin(angle) * distance - 40,
-        scale: 0.65 + (i % 4) * 0.22,
-        rotation: (i % 2 === 0 ? 1 : -1) * (15 + (i % 5) * 12),
-        duration: 1.15 + (i % 4) * 0.22,
+        y: Math.sin(angle) * distance - 44,
+        scale: 0.6 + (i % 4) * 0.24,
+        rotation: (i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 14),
+        duration: 1.25 + (i % 4) * 0.22,
         color: BURST_COLORS[i % BURST_COLORS.length],
       };
     });
@@ -54,7 +54,7 @@ export function FinalSurpriseView({
     setParticles(newParticles);
     window.setTimeout(() => {
       setParticles([]);
-    }, 2000);
+    }, 2200);
   };
 
   return (
@@ -63,9 +63,9 @@ export function FinalSurpriseView({
       className="relative z-20 flex min-h-dvh w-full items-center justify-center px-5 py-16 sm:px-8"
     >
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 22, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         className="relative flex w-full max-w-xl flex-col items-center text-center"
       >
         <p className="font-serif-display text-sm tracking-[0.22em] text-[#8b7163] uppercase">
@@ -79,26 +79,34 @@ export function FinalSurpriseView({
         {/* Beating Layered Heart */}
         <div className="relative my-9 flex items-center justify-center">
           {!prefersReducedMotion && (
-            <motion.div
-              aria-hidden="true"
-              animate={{ scale: [1, 1.32, 1], opacity: [0.3, 0, 0.3] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute h-24 w-24 rounded-full bg-[#c48486]/35 blur-md"
-            />
+            <>
+              <motion.div
+                aria-hidden="true"
+                animate={{ scale: [1, 1.48, 1], opacity: [0.28, 0, 0.28] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                className="absolute h-28 w-28 rounded-full bg-[#c48486]/35 blur-md"
+              />
+              <motion.div
+                aria-hidden="true"
+                animate={{ scale: [1, 1.28, 1], opacity: [0.45, 0.1, 0.45] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+                className="absolute h-22 w-22 rounded-full border border-[#c7a46c]/40"
+              />
+            </>
           )}
 
           <motion.div
             animate={
               prefersReducedMotion
                 ? undefined
-                : { scale: [1, 1.09, 1, 1.06, 1] }
+                : { scale: [1, 1.09, 1, 1.055, 1] }
             }
             transition={{
-              duration: 1.9,
+              duration: 2.1,
               repeat: Infinity,
               ease: 'easeInOut',
             }}
-            className="relative flex h-20 w-20 items-center justify-center rounded-full border border-[#c7a46c]/45 bg-[#fbf7ef] shadow-[0_14px_32px_rgba(110,30,46,0.2)]"
+            className="relative flex h-20 w-20 items-center justify-center rounded-full border border-[#c7a46c]/50 bg-[#fbf7ef] shadow-[0_16px_36px_rgba(110,30,46,0.22)]"
           >
             <Heart
               className="h-9 w-9 fill-[#911d2f] text-[#911d2f]"
